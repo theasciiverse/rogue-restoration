@@ -12,6 +12,8 @@
  * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <stdint.h>	/* Asciiverse: intptr_t */
+
 #define reg	register	/* register abbr.	*/
 #define NOOP(x) (x += 0)
 #define CCHAR(x) ( (char) (x & A_CHARTEXT) )
@@ -721,13 +723,14 @@
 struct delayed_action {
 	int d_type;
 	int (*d_func)();
-	long d_arg;	/* Asciiverse: holds &player for doctor(), so not an int */
+	intptr_t d_arg;	/* Asciiverse: holds &player for doctor(), so not an int
+			   (intptr_t: Windows' long is 32 bits) */
 	int d_time;
 };
 
 /* Asciiverse: so an int argument reaches them as the long they take */
-int start_daemon(int (*func)(), long arg, int type);
-int fuse(int (*func)(), long arg, int time, int type);
+int start_daemon(int (*func)(), intptr_t arg, int type);
+int fuse(int (*func)(), intptr_t arg, int time, int type);
 
 /* Asciiverse: it returns a pointer, which an int would cut in half */
 struct delayed_action *find_slot();

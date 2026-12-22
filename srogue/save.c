@@ -185,7 +185,9 @@ FILE *savef;
 	rs_save_file(savef);
 	close(fnum);
 	signal(SIGINT, byebye);
+#ifdef SIGQUIT	/* Asciiverse: not on Windows */
 	signal(SIGQUIT, byebye);
+#endif
 	wclear(cw);
 	draw(cw);
 }
@@ -305,12 +307,12 @@ char *file, **envp;
 		return(FALSE);
 	}
 
-#if defined(__CYGWIN__) || defined(__DJGPP__)
+#if defined(__CYGWIN__) || defined(__DJGPP__) || defined(_WIN32)	/* Asciiverse: and Windows */
 	close(inf);
 #endif
 	if (!wizard)
 	{
-#ifndef __DJGPP__
+#if !defined(__DJGPP__) && !defined(_WIN32)	/* Asciiverse: no fork() on Windows */
 			endwin();
 			while((pid = fork()) < 0)
 				sleep(1);

@@ -23,11 +23,24 @@ export CC="${CC:-cc}"
 # they stay warnings, as they were.
 LENIENT="-Wno-error=return-mismatch -Wno-error=incompatible-function-pointer-types -Wno-error=int-conversion -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-unknown-warning-option"
 case "$($CC --version 2>/dev/null)" in *clang*) ;; *) LENIENT= ;; esac
-export CFLAGS="${CFLAGS:--O2} -std=gnu89 -fcommon -fwrapv $LENIENT -include $PWD/compat/centre.h -I$PWD/compat"
+# compat's path as the compiler reads it (a Windows path in MSYS2)
+cdir=$PWD/compat
+win=
+if [ -n "${MSYSTEM:-}" ]; then
+  # Windows (MSYS2): PDCurses (asciiverse/win-pdcurses.sh), static; the
+  # stand-in headers in compat/win and compat/win-compat.h, which comes
+  # first (see PATCHES.md)
+  sh asciiverse/win-pdcurses.sh
+  cdir=$(cygpath -m "$cdir"); pdc=$(cygpath -m "$PWD/build/pdcurses")
+  win="-DPDC_WIDE -DPDC_FORCE_UTF8 -I$pdc -I$cdir/win -include $cdir/win-compat.h"
+  LIBS="-static $pdc/pdcurses.a -lws2_32"
+  export WIN_COMPAT="$cdir/win"
+fi
+export CFLAGS="${CFLAGS:--O2} -std=gnu89 -fcommon -fwrapv $LENIENT $win -include $cdir/centre.h -I$cdir"
 export LDFLAGS="${LDFLAGS:-}"
 export LIBS="${LIBS:--lncursesw}"
 export OUT="${OUT:-$PWD/out}"
-export COMPAT="$PWD/compat/centre.c"
+export COMPAT="$cdir/centre.c"
 mkdir -p "$OUT"
 if [ $# -gt 0 ]; then
   for id in "$@"; do sh -eu "asciiverse/build/$id.sh"; done

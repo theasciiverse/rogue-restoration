@@ -122,7 +122,9 @@ int amount, aflag;
 	char *packend;
 
 	signal(SIGINT, byebye);
+#ifdef SIGQUIT	/* Asciiverse: not on Windows */
 	signal(SIGQUIT, byebye);
+#endif
 	if (aflag != WINNER) {
 		if (aflag == CHICKEN)
 			packend = "when you chickened out";
@@ -208,7 +210,9 @@ int amount, aflag;
         }
 	fclose(outf);
 	signal(SIGINT, byebye);
+#ifdef SIGQUIT	/* Asciiverse: not on Windows */
 	signal(SIGQUIT, byebye);
+#endif
 	clear();
 	refresh();
 	endwin();

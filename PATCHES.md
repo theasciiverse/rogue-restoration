@@ -51,7 +51,9 @@ the imports is ours.
   clangs make of 1980s C stay warnings. `asciiverse/package.sh`, from
   NetBSD games, packs one archive per game from `asciiverse/archive/`;
   `.github/workflows/release.yml` builds static musl Linux (x86_64,
-  aarch64) and macOS (x86_64, arm64).
+  aarch64), macOS (x86_64, arm64) and, since v1-av.3, Windows x64 and
+  ARM64 (`x86_64-pc-windows-gnu`, `aarch64-pc-windows-gnu`; see Windows
+  below).
 - `compat/centre.h` and `compat/centre.c`, included before every source
   file: the games lay their dungeon out to fill `LINES` x `COLS` and keep
   it in curses windows, the real map on `stdscr`. `LINES` and `COLS`
@@ -71,6 +73,41 @@ the imports is ours.
   folders.
 - The player's name comes from `$LOGNAME` or `$USER` before the password
   database in every game, as in NetBSD rogue.
+- Windows (x64 and ARM64, since v1-av.3): built in MSYS2 (UCRT64 gcc,
+  CLANGARM64 clang) against PDCurses 3.9 in the Windows console
+  (`asciiverse/win-pdcurses.sh`, pinned), linked statically with Winsock
+  (`ws2_32`, for the save files' byte order). The games' own Windows code
+  in `mdport.c` (from the Restoration Project) does the rest, with:
+  - `compat/win-compat.h`, included first: `bool` is C's `_Bool` (as
+    with ncurses), `<conio.h>` comes before PDCurses' `getch()` macro,
+    `attron`/`attroff` are macros (`mdport.c` tells termcap curses from
+    newer ones by that), no user ids (`getuid()` is 0), `setenv()` is
+    `_putenv_s()`; for srogue POSIX's 48-bit `srand48()`/`lrand48()`, a
+    `getpass()` without echo for the wizard password, and `sbrk(0)` (shown
+    in two out-of-memory messages) is 0.
+  - stand-in headers in `compat/win/`: `pwd.h` (`getpwuid()` finds no
+    one, so the name comes from the environment), `termios.h` (srogue's
+    erase and kill keys: Backspace and Ctrl-U), `sys/wait.h` (empty),
+    `arpa/inet.h` (Winsock's), `term.h` (no terminfo: Rogue 5.2's score
+    list after the game does not mark the player's line), and
+    `rogue36/config.h`, Rogue 3.6's configuration for MinGW
+    (`-DHAVE_CONFIG_H`; `config-xsh.h` is the Unix one).
+  - `compat/centre.c`: no SIGWINCH on Windows; PDCurses reports a
+    resized console as `KEY_RESIZE`, which `av_wgetch()` turns into a
+    move of the windows to the new centre (`resize_term(0, 0)`), never
+    passed to the game. A window's delay is read from PDCurses' own
+    fields. A console smaller than 80x24 keeps the windows where they
+    fit. The data folder is `%APPDATA%\rogue-restoration\<id>`.
+  - rogue52 is built with `_XOPEN_CURSES`, as with ncurses (its
+    `unctrl()` and terminal code then use curses').
+  - srogue: the shell escape and the unlink of a restored save run in a
+    forked child on Unix; on Windows they take the path the source
+    already has for DJGPP (no shell; the save is removed directly), and
+    files are binary (`_fmode`), as for DJGPP. Its `SIGQUIT`, `SIGHUP`,
+    `SIGTRAP` and `SIGPIPE` handlers are set only where those signals
+    exist.
+  - xrogue: no score network (`NUMNET`), as for MS-DOS: it forked a
+    process that did nothing without `NETCOMMAND`.
 - `asciiverse/record/`: the preview drivers (`rec.py`, from NetBSD
   games', which with `REC_BIN` also plays an AddressSanitizer build as a
   test; `rlbot.py`, a player shared by the six; one driver per game) and
@@ -143,9 +180,10 @@ the imports is ours.
   also from the data folder, no `strcpy()` onto itself.
 - 64-bit: daemons kept their argument in an int, so `&player` for
   `doctor()` was cut to 32 bits and the first turn crashed
-  (AddressSanitizer: SEGV in `doctor()`). `d_arg` is a long, `start_daemon()`
-  and `fuse()` have prototypes, and a restore points `doctor()` at the
-  player again.
+  (AddressSanitizer: SEGV in `doctor()`). `d_arg` is an `intptr_t` (a
+  long until v1-av.2; Windows' long is 32 bits, and `fuse()` is also
+  given an object for `alchemy()`), `start_daemon()` and `fuse()` have
+  prototypes, and a restore points `doctor()` at the player again.
 - Score file: logins are written as 80 bytes but were read into an
   8-byte field, past the end of the table for the last entry; five
   shorts were read with `%d`.

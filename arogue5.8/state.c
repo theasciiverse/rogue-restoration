@@ -1522,7 +1522,7 @@ rs_read_daemons(int inf, struct delayed_action *d_list, int count)
          * this run; its argument is always the player
          */
         if (d_list[i].d_func == doctor)
-            d_list[i].d_arg = (long) &player;
+            d_list[i].d_arg = (intptr_t) &player;
 
 	if (d_list[i].d_func == NULL) 
 	{

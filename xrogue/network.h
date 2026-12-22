@@ -13,7 +13,7 @@
 #define SYSLEN 9
 #define LOGLEN 8
 #define NUMNET 6
-#if MSDOS
+#if MSDOS || defined(_WIN32) /* Asciiverse: and Windows, which has no fork() */
 #undef  NUMNET
 #endif
 struct network {

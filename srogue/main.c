@@ -56,7 +56,7 @@ char **envp;
         char *roguehome();
 	char *homedir = roguehome();
 
-#ifdef __DJGPP__
+#if defined(__DJGPP__) || defined(_WIN32)	/* Asciiverse: and Windows */
 	_fmode = O_BINARY;
 #endif
 
@@ -164,7 +164,9 @@ char **envp;
 	srand48(seed);			/* init rnd number gen */
 
 	signal(SIGINT, byebye);		/* just in case */
+#ifdef SIGQUIT	/* Asciiverse: not on Windows */
 	signal(SIGQUIT ,byebye);
+#endif
 
 	init_everything();
 
@@ -363,11 +365,17 @@ int number, sides;
 */
 setup()
 {
+#ifdef SIGHUP	/* Asciiverse: not on Windows */
 	signal(SIGHUP, auto_save);
+#endif
 	signal(SIGINT, auto_save);
+#ifdef SIGQUIT	/* Asciiverse: not on Windows */
 	signal(SIGQUIT,  byebye);
+#endif
 	signal(SIGILL, game_err);
+#ifdef SIGTRAP	/* Asciiverse: not on Windows */
 	signal(SIGTRAP, game_err);
+#endif
 #ifdef SIGIOT
 	signal(SIGIOT, game_err);
 #endif
@@ -382,7 +390,9 @@ setup()
 #ifdef SIGSYS
 	signal(SIGSYS, game_err);
 #endif
+#ifdef SIGPIPE	/* Asciiverse: not on Windows */
 	signal(SIGPIPE, game_err);
+#endif
 	signal(SIGTERM, game_err);
 
 	cbreak();

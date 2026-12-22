@@ -627,7 +627,7 @@ shell()
 	/*
 	 * Fork and do a shell
 	 */
-#ifndef __DJGPP__
+#if !defined(__DJGPP__) && !defined(_WIN32)	/* Asciiverse: no fork() on Windows */
 	while((pid = fork()) < 0)
 		sleep(1);
 	if (pid == 0) {
@@ -639,11 +639,15 @@ shell()
 	}
 	else {
 		signal(SIGINT, SIG_IGN);
+#ifdef SIGQUIT	/* Asciiverse: not on Windows */
 		signal(SIGQUIT, SIG_IGN);
+#endif
 		while (wait(&ret_status) != pid)
 			continue;
 		signal(SIGINT, quit);
+#ifdef SIGQUIT	/* Asciiverse: not on Windows */
 		signal(SIGQUIT, endit);
+#endif
 
 #else
 	{

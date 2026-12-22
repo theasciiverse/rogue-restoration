@@ -88,7 +88,7 @@ reg int (*func)();
  *	Start a daemon, takes a function.
  */
 start_daemon(func, arg, type)
-reg long arg;
+reg intptr_t arg;	/* Asciiverse: a pointer fits (not long, 32 bits on Windows) */
 reg int type, (*func)();
 {
 	reg struct delayed_action *dev;
@@ -158,7 +158,7 @@ reg int flag;
  */
 fuse(func, arg, time, type)
 reg int (*func)(), time, type;
-reg long arg;
+reg intptr_t arg;	/* Asciiverse: as in start_daemon() */
 {
 	reg struct delayed_action *wire;
 
