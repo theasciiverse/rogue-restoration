@@ -85,8 +85,9 @@ the imports is ours.
     `_putenv_s()`; for srogue POSIX's 48-bit `srand48()`/`lrand48()`, a
     `getpass()` without echo for the wizard password, and `sbrk(0)` (shown
     in two out-of-memory messages) is 0.
-  - stand-in headers in `compat/win/`: `pwd.h` (`getpwuid()` finds no
-    one, so the name comes from the environment), `termios.h` (srogue's
+  - stand-in headers in `compat/win/`: `pwd.h` (`getpwuid()` and `getpwnam()`
+    answer with the Windows user, `%USERNAME%` and `%USERPROFILE%`; with
+    none, srogue stopped at once with "Say, who are you?"), `termios.h` (srogue's
     erase and kill keys: Backspace and Ctrl-U), `sys/wait.h` (empty),
     `arpa/inet.h` (Winsock's), `term.h` (no terminfo: Rogue 5.2's score
     list after the game does not mark the player's line), and
